@@ -55,7 +55,12 @@ Para arrancar:
 START-SERVER.bat
 ```
 
-El servidor debe ejecutarse con `MCServer` como directorio de trabajo, porque allí están los recursos y la configuración.
+El servidor debe ejecutarse con `MCServer` como directorio de trabajo, porque allí están los recursos y la configuración. Si ya existe un `MCServer\settings.ini` de una instalación anterior, asegúrate de que tenga esta configuración para que el ping anuncie la versión correcta:
+
+```ini
+[Server]
+PrimaryServerVersion=29
+```
 
 ### Limitación de toolchain
 
