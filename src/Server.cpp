@@ -259,6 +259,10 @@ bool cServer::InitServer(cIniFile & a_SettingsIni)
 		m_ServerID = sid.str();
 		m_ServerID.resize(16, '0');
 	}
+	else
+	{
+		LOGWARNING("Authentication is disabled (offline mode). Players can join using any name; do not expose this server to the public Internet.");
+	}
 
 	// Check if both BungeeCord and online mode are on, if so, warn the admin:
 	m_ShouldAllowBungeeCord = a_SettingsIni.GetValueSetB("Authentication", "AllowBungeeCord", false);
