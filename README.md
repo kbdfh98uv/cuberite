@@ -1,39 +1,60 @@
-MCServer [![Build Status](http://img.shields.io/travis/mc-server/MCServer.svg)](https://travis-ci.org/mc-server/MCServer) [![Coverity Scan Build Status](https://scan.coverity.com/projects/1930/badge.svg)](https://scan.coverity.com/projects/1930) [![tip for next commit](http://tip4commit.com/projects/74.svg)](http://tip4commit.com/projects/74)
-========
+# Cuberite / MCServer — rama de compatibilidad Minecraft 1.2.5
 
-MCServer is a Minecraft server that is written in C++ and designed to be efficient with memory and CPU, as well as having a flexible Lua Plugin API.
+Esta rama conserva una implementación histórica completa de MCServer/Cuberite que incluye soporte nativo para clientes antiguos, incluido **Minecraft Java Edition 1.2.5 (protocolo 29)**.
 
-MCServer can run on PCs, Macs, and *nix. This includes android phones and tablets as well as Raspberry Pis. 
+## Lo que ofrece esta rama
 
-We currently support the protocol from Minecraft 1.2 all the way up to Minecraft 1.8.
+- Motor de servidor escrito en C++.
+- Protocolo 29 con handshake antiguo sin framing VarInt.
+- Paquetes de login, movimiento, chat, inventario y entidades de esa generación.
+- Serialización de chunks de Minecraft 1.2.5.
+- Sin Java, sin JVM, sin `.jar` de servidor.
 
-Installation
-------------
+El reconocedor también contiene compatibilidad con otras versiones antiguas hasta 1.8. La versión exacta 1.2.5 aparece en `src/Protocol/ProtocolRecognizer.h` y en `MCServer/README.txt`.
 
-Normally, you will want to download a pre-compiled version of MCServer from one of the buildservers:
+## Importante: rama histórica separada
 
- * [Windows and Linux](http://builds.mc-server.org)
- * [Raspberry Pi](http://ci.bearbin.net)
+Esta rama está basada en el tag upstream `1.6EoS` (commit `439f07cab5b06d9fce691388646fa7f00dd57703`, 28-09-2014). Conserva el motor y el protocolo de esa generación.
 
-You simply need to download and extract these files before you can use the server. 
+**No es un port integrado en el Cuberite moderno de `master`.** La arquitectura de protocolos moderna es distinta; copiar solamente `Protocol125.cpp` y `Protocol125.h` a `master` no funciona. Esta rama es el camino inmediato para disponer de un servidor nativo con el protocolo 1.2.5 mientras el port moderno se desarrolla por separado.
 
-If you're a more advanced user, you may want to compile the server yourself for more performance. See the [COMPILING.md](https://github.com/mc-server/MCServer/blob/master/COMPILING.md) file for more details.
+## Windows
 
-Contributing
-------------
+Requisitos de compilación:
 
-MCServer is licensed under the Apache license V2, and we welcome anybody to fork and submit a Pull Request back with their changes, and if you want to join as a permanent member we can add you to the team.
+- Git for Windows.
+- CMake 3.13–3.31.
+- Visual Studio 2022 con el workload **Desktop development with C++** y el Windows SDK.
 
-Check out the [CONTRIBUTING.md](https://github.com/mc-server/MCServer/blob/master/CONTRIBUTING.md) file for more details.
+Desde un CMD en la carpeta del repositorio:
 
-Other Stuff
------------
+```bat
+BUILD-WINDOWS.bat
+```
 
-For other stuff, including plugins and discussion, check the [forums](http://forum.mc-server.org) and [Plugin API](http://mc-server.xoft.cz/LuaAPI/).
+El script recupera solo los submódulos de bibliotecas necesarios, configura x64 Release y compila. El ejecutable esperado es `MCServer\\MCServer.exe`.
 
-Earn bitcoins for commits or donate to reward the MCServer developers: [![tip for next commit](http://tip4commit.com/projects/74.svg)](http://tip4commit.com/projects/74)
+Para arrancar:
 
-Support Us on Gratipay: [![Support via Gittip](http://img.shields.io/gittip/mcs_team.svg)](https://www.gittip.com/mcs_team)
+```bat
+START-SERVER.bat
+```
 
-Travis CI: [![Build Status](http://img.shields.io/travis/mc-server/MCServer.svg)](https://travis-ci.org/mc-server/MCServer)
+El servidor debe ejecutarse con `MCServer` como directorio de trabajo, porque allí están los recursos y la configuración.
 
+### Limitación de toolchain
+
+El proyecto original fue desarrollado con Visual Studio 2008/2013. El script actual intenta generar con Visual Studio 2022, pero eso **no garantiza** que todo el código histórico compile sin adaptaciones. Si falla, guarda el primer error real de compilación; no cambies el código a ciegas.
+
+## Validación pendiente
+
+La presencia del código histórico demuestra que existe la implementación del protocolo 29, pero esta rama todavía requiere una compilación real y pruebas de cliente en Windows moderno. Antes de declarar una release estable, probar:
+
+1. Inicio limpio del servidor.
+2. Conexión desde un cliente Minecraft 1.2.5.
+3. Login y aparición en el mundo.
+4. Streaming de chunks y cambios de bloques.
+5. Movimiento, chat, inventario y desconexión.
+6. Cierre con `stop` y reconexión conservando el mundo.
+
+No se ejecutan GitHub Actions desde esta tarea.
