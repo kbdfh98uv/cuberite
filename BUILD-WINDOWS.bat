@@ -50,6 +50,10 @@ if %CMAKE_MAJOR% GEQ 4 (
   goto :fail
 )
 
+set "BUILD_JOBS=%MCSERVER_BUILD_JOBS%"
+if not defined BUILD_JOBS set "BUILD_JOBS=2"
+echo [INFO] Paralelismo de compilacion: %BUILD_JOBS%
+echo.
 echo [INFO] Recuperando solo las dependencias C++ necesarias...
 git submodule sync --recursive
 if errorlevel 1 goto :submodule_error
@@ -79,7 +83,7 @@ if errorlevel 1 (
 
 echo.
 echo [INFO] Compilando en Release...
-cmake --build build --config Release --parallel 4
+cmake --build build --config Release --parallel %BUILD_JOBS%
 if errorlevel 1 (
   echo.
   echo [ERROR] La compilacion fallo. Revisa el primer error C++ mostrado arriba.
@@ -90,10 +94,16 @@ if not exist "MCServer\MCServer.exe" (
   echo [ERROR] La compilacion termino, pero no aparecio MCServer\MCServer.exe.
   goto :fail
 )
+if not exist "MCServer\lua51.dll" (
+  echo [ERROR] Falta MCServer\lua51.dll, dependencia necesaria del servidor.
+  goto :fail
+)
 
 echo.
 echo [OK] Ejecutable generado:
 echo     %CD%\MCServer\MCServer.exe
+echo [OK] Biblioteca Lua:
+echo     %CD%\MCServer\lua51.dll
 echo.
 echo Ejecuta START-SERVER.bat para iniciar el servidor.
 echo.
