@@ -49,8 +49,9 @@ macro(set_flags)
 	endif()
 
 	if(MSVC)
-		# Make build use multiple threads under MSVC:
-		add_flags_cxx("/MP")
+		# Keep MSVC single-process here. Build parallelism is controlled by
+		# cmake --build --parallel in BUILD-WINDOWS.bat to avoid RAM spikes.
+		# Do not add /MP, which can multiply concurrent cl.exe jobs.
 
 		# Make release builds use link-time code generation:
 		set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /GL")
