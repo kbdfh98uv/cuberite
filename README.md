@@ -39,7 +39,14 @@ Desde un CMD en la carpeta del repositorio:
 BUILD-WINDOWS.bat
 ```
 
-El script recupera solo los submódulos de bibliotecas necesarios, configura x64 Release y compila. El ejecutable esperado es `MCServer\MCServer.exe`.
+El script recupera solo los submódulos requeridos, configura x64 Release y compila con dos procesos para limitar el consumo de memoria. Para ajustar ese número antes de ejecutar el script, por ejemplo:
+
+```bat
+set MCSERVER_BUILD_JOBS=1
+BUILD-WINDOWS.bat
+```
+
+El ejecutable esperado es `MCServer\MCServer.exe` y necesita `MCServer\lua51.dll` junto a él; ambos archivos se comprueban al terminar.
 
 Para arrancar:
 
