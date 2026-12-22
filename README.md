@@ -9,6 +9,7 @@ Esta rama conserva una implementación histórica completa de MCServer/Cuberite 
 - Paquetes de login, movimiento, chat, inventario y entidades de esa generación.
 - Serialización de chunks de Minecraft 1.2.5.
 - Sin Java, sin JVM, sin `.jar` de servidor.
+- En instalaciones nuevas, el ping de la lista de servidores anuncia por defecto protocolo 29 (Minecraft 1.2.5), no 1.8.
 
 El reconocedor también contiene compatibilidad con otras versiones antiguas hasta 1.8. La versión exacta 1.2.5 aparece en `src/Protocol/ProtocolRecognizer.h` y en `MCServer/README.txt`.
 
