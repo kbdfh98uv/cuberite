@@ -23,7 +23,7 @@ Esta rama está basada en el tag upstream `1.6EoS` (commit `439f07cab5b06d9fce69
 Requisitos de compilación:
 
 - Git for Windows.
-- CMake 3.13–3.31.
+- CMake 3.21–3.31.
 - Visual Studio 2022 con el workload **Desktop development with C++** y el Windows SDK.
 
 Desde un CMD en la carpeta del repositorio:
