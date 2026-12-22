@@ -28,14 +28,25 @@ for /f "tokens=3" %%V in ('cmake --version') do (
   goto :version_found
 )
 :version_found
-for /f "tokens=1 delims=." %%M in ("%CMAKE_VERSION%") do set "CMAKE_MAJOR=%%M"
+for /f "tokens=1,2 delims=." %%A in ("%CMAKE_VERSION%") do (
+  set "CMAKE_MAJOR=%%A"
+  set "CMAKE_MINOR=%%B"
+)
 if not defined CMAKE_MAJOR (
   echo [ERROR] No se pudo determinar la version de CMake.
   goto :fail
 )
+if %CMAKE_MAJOR% LSS 3 (
+  echo [ERROR] Se requiere CMake 3.21 o superior.
+  goto :fail
+)
+if %CMAKE_MAJOR% EQU 3 if %CMAKE_MINOR% LSS 21 (
+  echo [ERROR] Se requiere CMake 3.21 o superior para el generador VS2022.
+  goto :fail
+)
 if %CMAKE_MAJOR% GEQ 4 (
-  echo [ERROR] Esta rama usa un CMake antiguo. CMake 4.x elimino compatibilidad
-  echo con politicas anteriores a 3.5. Usa CMake 3.31.x para esta rama.
+  echo [ERROR] CMake 4.x elimino compatibilidad con politicas antiguas de
+  echo esta rama. Usa CMake 3.31.x.
   goto :fail
 )
 
