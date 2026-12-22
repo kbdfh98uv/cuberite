@@ -40,7 +40,7 @@ Desde un CMD en la carpeta del repositorio:
 BUILD-WINDOWS.bat
 ```
 
-El script recupera solo los submódulos requeridos, configura x64 Release y compila con dos procesos para limitar el consumo de memoria. Para ajustar ese número antes de ejecutar el script, por ejemplo:
+El script recupera solo los dos submódulos de compilación (sin descargar pruebas anidadas), configura x64 Release y compila con un proceso para limitar el consumo de memoria. Para aumentar el paralelismo antes de ejecutar el script, por ejemplo:
 
 ```bat
 set MCSERVER_BUILD_JOBS=1
@@ -55,12 +55,7 @@ Para arrancar:
 START-SERVER.bat
 ```
 
-El servidor debe ejecutarse con `MCServer` como directorio de trabajo, porque allí están los recursos y la configuración. Si ya existe un `MCServer\settings.ini` de una instalación anterior, asegúrate de que tenga esta configuración para que el ping anuncie la versión correcta:
-
-```ini
-[Server]
-PrimaryServerVersion=29
-```
+El servidor debe ejecutarse con `MCServer` como directorio de trabajo, porque allí están los recursos y la configuración. La rama incluye un `MCServer\settings.ini` inicial que anuncia protocolo 29 y desactiva la autenticación online para permitir clientes antiguos en una LAN. Es **modo offline**: cualquier persona que alcance el servidor puede entrar usando un nombre elegido; no lo expongas a Internet. Si editas ese archivo, conserva `PrimaryServerVersion=29` y `Authenticate=false`.
 
 ### Limitación de toolchain
 
