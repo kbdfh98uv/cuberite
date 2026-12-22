@@ -13,6 +13,15 @@ if not exist "MCServer\MCServer.exe" (
   exit /b 1
 )
 
+if not exist "MCServer\lua51.dll" (
+  echo.
+  echo [ERROR] Falta MCServer\lua51.dll.
+  echo La compilacion esta incompleta; vuelve a ejecutar BUILD-WINDOWS.bat.
+  echo.
+  pause
+  exit /b 1
+)
+
 pushd "MCServer"
 echo.
 echo ============================================================
