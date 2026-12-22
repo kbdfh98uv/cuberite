@@ -46,7 +46,7 @@ public:
 		PROTO_VERSION_1_6_4 = 78,
 		
 		PROTO_VERSION_NEXT,
-		PROTO_VERSION_LATEST = PROTO_VERSION_NEXT - 1,  ///< Automatically assigned to the last protocol version, this serves as the default for PrimaryServerVersion
+		PROTO_VERSION_LATEST = PROTO_VERSION_NEXT - 1,  ///< Highest protocol version implemented by this legacy branch
 
 		// These will be kept "under" the next / latest, because the next and latest are only needed for previous protocols
 		PROTO_VERSION_1_7_2 = 4,
