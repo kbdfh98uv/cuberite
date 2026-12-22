@@ -51,13 +51,11 @@ if %CMAKE_MAJOR% GEQ 4 (
 )
 
 set "BUILD_JOBS=%MCSERVER_BUILD_JOBS%"
-if not defined BUILD_JOBS set "BUILD_JOBS=2"
+if not defined BUILD_JOBS set "BUILD_JOBS=1"
 echo [INFO] Paralelismo de compilacion: %BUILD_JOBS%
 echo.
 echo [INFO] Recuperando solo las dependencias C++ necesarias...
-git submodule sync --recursive
-if errorlevel 1 goto :submodule_error
-git submodule update --init --recursive lib/polarssl lib/SQLiteCpp
+git submodule update --init lib/polarssl lib/SQLiteCpp
 if errorlevel 1 goto :submodule_error
 
 if not exist "lib\polarssl\CMakeLists.txt" (
