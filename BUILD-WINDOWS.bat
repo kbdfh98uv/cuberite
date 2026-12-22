@@ -12,7 +12,7 @@ echo.
 where cmake >nul 2>nul
 if errorlevel 1 (
   echo [ERROR] CMake no esta instalado o no esta en PATH.
-  echo Instala CMake 3.21 a 3.31 y vuelve a ejecutar este archivo.
+  echo Instala CMake 3.21 o superior de la serie 3.x y vuelve a ejecutar este archivo.
   goto :fail
 )
 
@@ -46,7 +46,7 @@ if %CMAKE_MAJOR% EQU 3 if %CMAKE_MINOR% LSS 21 (
 )
 if %CMAKE_MAJOR% GEQ 4 (
   echo [ERROR] CMake 4.x elimino compatibilidad con politicas antiguas de
-  echo esta rama. Usa CMake 3.31.x.
+  echo esta rama. Usa CMake 3.21 o superior de la serie 3.x.
   goto :fail
 )
 
