@@ -55,6 +55,8 @@ if not defined BUILD_JOBS set "BUILD_JOBS=1"
 echo [INFO] Paralelismo de compilacion: %BUILD_JOBS%
 echo.
 echo [INFO] Recuperando solo las dependencias C++ necesarias...
+git submodule sync lib/polarssl lib/SQLiteCpp
+if errorlevel 1 goto :submodule_error
 git submodule update --init lib/polarssl lib/SQLiteCpp
 if errorlevel 1 goto :submodule_error
 
