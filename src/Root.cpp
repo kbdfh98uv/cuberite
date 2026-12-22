@@ -145,7 +145,7 @@ void cRoot::Start(void)
 		m_PrimaryServerVersion = IniFile.GetValueI("Server", "PrimaryServerVersion", 0);
 		if (m_PrimaryServerVersion == 0)
 		{
-			m_PrimaryServerVersion = cProtocolRecognizer::PROTO_VERSION_LATEST;
+			m_PrimaryServerVersion = cProtocolRecognizer::PROTO_VERSION_1_2_5;
 		}
 		else
 		{
