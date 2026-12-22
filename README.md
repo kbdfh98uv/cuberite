@@ -9,6 +9,8 @@ Cuberite runs on Windows, *nix and Android operating systems. This includes Andr
 
 Currently we support Release 1.8 - 1.12.2 Minecraft protocol versions.
 
+> **Legacy clients:** the separate [`legacy/minecraft-1.2.5-native` branch](https://github.com/kbdfh98uv/cuberite/tree/legacy/minecraft-1.2.5-native) preserves the historical native C++ server implementation for Minecraft 1.2.5 (protocol 29). It is a separate legacy server snapshot, not a protocol-29 port into this modern branch. See that branch's README for its Windows build instructions.
+
 Subscribe to [the newsletter][1] for important updates and project news.
 
 ## Installation
