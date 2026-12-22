@@ -871,6 +871,9 @@ void cProtocolRecognizer::SendData(const char * a_Data, size_t a_Size)
 
 bool cProtocolRecognizer::TryRecognizeProtocol(void)
 {
+	// TCP may split the initial handshake across multiple reads. Always restart
+	// at the first uncommitted byte when retrying protocol recognition.
+	m_Buffer.ResetRead();
 	// NOTE: If a new protocol is added or an old one is removed, adjust MCS_CLIENT_VERSIONS and
 	// MCS_PROTOCOL_VERSIONS macros in the header file, as well as PROTO_VERSION_LATEST macro
 	
