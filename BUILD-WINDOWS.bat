@@ -12,7 +12,7 @@ echo.
 where cmake >nul 2>nul
 if errorlevel 1 (
   echo [ERROR] CMake no esta instalado o no esta en PATH.
-  echo Instala CMake 3.13 a 3.31 y vuelve a ejecutar este archivo.
+  echo Instala CMake 3.21 a 3.31 y vuelve a ejecutar este archivo.
   goto :fail
 )
 
