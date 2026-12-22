@@ -26,6 +26,13 @@ Requisitos de compilación:
 - CMake 3.21–3.31.
 - Visual Studio 2022 con el workload **Desktop development with C++** y el Windows SDK.
 
+Primero clona **esta rama** (no descargues el ZIP, porque el script necesita Git para recuperar los submódulos):
+
+```bat
+git clone --branch legacy/minecraft-1.2.5-native --single-branch https://github.com/kbdfh98uv/cuberite.git
+cd cuberite
+```
+
 Desde un CMD en la carpeta del repositorio:
 
 ```bat
