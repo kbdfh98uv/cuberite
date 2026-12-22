@@ -32,7 +32,7 @@ Desde un CMD en la carpeta del repositorio:
 BUILD-WINDOWS.bat
 ```
 
-El script recupera solo los submódulos de bibliotecas necesarios, configura x64 Release y compila. El ejecutable esperado es `MCServer\\MCServer.exe`.
+El script recupera solo los submódulos de bibliotecas necesarios, configura x64 Release y compila. El ejecutable esperado es `MCServer\MCServer.exe`.
 
 Para arrancar:
 
