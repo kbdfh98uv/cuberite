@@ -24,6 +24,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Patch legacy SQLiteCpp MSVC compatibility
+        shell: pwsh
+        run: |
+          ./PATCH-WINDOWS-LEGACY.ps1
+
       - name: Verify the runner CMake version
         shell: pwsh
         run: |
