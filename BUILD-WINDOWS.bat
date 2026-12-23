@@ -77,7 +77,7 @@ if not exist "lib\SQLiteCpp\CMakeLists.txt" (
 echo.
 echo [INFO] Configurando Visual Studio 2022 x64...
 if not exist "build" mkdir "build"
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TOOLS=OFF -DBUILD_UNSTABLE_TOOLS=OFF -DSELF_TEST=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TOOLS=OFF -DBUILD_UNSTABLE_TOOLS=OFF -DSELF_TEST=OFF -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
 if errorlevel 1 (
   echo.
   echo [ERROR] CMake no pudo generar el proyecto.

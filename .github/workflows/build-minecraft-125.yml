@@ -41,7 +41,7 @@ jobs:
       - name: Configure Visual Studio 2022 x64
         shell: pwsh
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TOOLS=OFF -DBUILD_UNSTABLE_TOOLS=OFF -DSELF_TEST=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TOOLS=OFF -DBUILD_UNSTABLE_TOOLS=OFF -DSELF_TEST=OFF -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
           if ($LASTEXITCODE -ne 0) {
             throw "CMake configuration failed."
           }
