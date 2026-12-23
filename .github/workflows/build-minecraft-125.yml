@@ -29,7 +29,7 @@ jobs:
         run: |
           $versionLine = cmake --version | Select-Object -First 1
           Write-Host $versionLine
-          if ($versionLine -notmatch '^cmake version 3\\.') {
+          if ($versionLine -notmatch '^cmake version 3[.]') {
             throw "This legacy branch requires CMake 3.x; found: $versionLine"
           }
 
