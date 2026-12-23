@@ -60,6 +60,11 @@ if errorlevel 1 goto :submodule_error
 git submodule update --init lib/polarssl lib/SQLiteCpp
 if errorlevel 1 goto :submodule_error
 
+echo.
+echo [INFO] Aplicando compatibilidad de Visual Studio al SQLiteCpp historico...
+powershell -NoProfile -ExecutionPolicy Bypass -File "PATCH-WINDOWS-LEGACY.ps1"
+if errorlevel 1 goto :fail
+
 if not exist "lib\polarssl\CMakeLists.txt" (
   echo [ERROR] No se encontro lib\polarssl. El submodulo esta incompleto.
   goto :fail
