@@ -1,0 +1,160 @@
+name: Build native Minecraft 1.2.5 server for Windows
+
+on:
+  push:
+    branches:
+      - 'legacy/minecraft-1.2.5-native'
+    paths:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    name: Compile and package Windows x64 server
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source and pinned dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Python for pinned CMake
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install CMake 3.x (the source is incompatible with CMake 4.x)
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check cmake==3.31.8
+          $cmakeBin = python -c "import cmake, os; print(os.path.join(os.path.dirname(cmake.__file__), 'data', 'bin'))"
+          Add-Content -Path $env:GITHUB_PATH -Value $cmakeBin
+          cmake --version
+
+      - name: Configure Visual Studio 2022 x64
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TOOLS=OFF -DBUILD_UNSTABLE_TOOLS=OFF -DSELF_TEST=OFF
+
+      - name: Build Lua runtime first
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2 --target lua
+          if (!(Test-Path "MCServer/lua51.dll")) {
+            throw "Lua runtime DLL was not produced at MCServer/lua51.dll"
+          }
+
+      - name: Build MCServer
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2 --target MCServer
+          if (!(Test-Path "MCServer/MCServer.exe")) {
+            throw "MCServer.exe was not produced."
+          }
+          Get-Item "MCServer/MCServer.exe", "MCServer/lua51.dll" | Format-Table Name, Length
+
+      - name: Smoke test the server and legacy ping
+        shell: pwsh
+        run: |
+          $serverDir = (Resolve-Path "MCServer").Path
+          $stdout = Join-Path $env:RUNNER_TEMP "mcserver-smoke.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "mcserver-smoke.stderr.log"
+          $exe = Join-Path $serverDir "MCServer.exe"
+          $server = Start-Process -FilePath $exe -WorkingDirectory $serverDir -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          try {
+            $deadline = (Get-Date).AddSeconds(25)
+            $pingOk = $false
+            while ((Get-Date) -lt $deadline) {
+              if ($server.HasExited) {
+                throw "MCServer exited during startup. stdout: $(Get-Content $stdout -Raw -ErrorAction SilentlyContinue) stderr: $(Get-Content $stderr -Raw -ErrorAction SilentlyContinue)"
+              }
+              $client = [System.Net.Sockets.TcpClient]::new()
+              try {
+                $connect = $client.ConnectAsync("127.0.0.1", 25565)
+                if ($connect.Wait(1000) -and $client.Connected) {
+                  $client.ReceiveTimeout = 3000
+                  $stream = $client.GetStream()
+                  [byte[]]$ping = 0xFE
+                  $stream.Write($ping, 0, 1)
+                  [byte[]]$reply = New-Object byte[] 16
+                  $count = $stream.Read($reply, 0, $reply.Length)
+                  if ($count -gt 0 -and $reply[0] -eq 0xFF) {
+                    $pingOk = $true
+                    break
+                  }
+                }
+              }
+              catch {
+                # Retry during the server's startup window.
+              }
+              finally {
+                $client.Dispose()
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            if (!$pingOk) {
+              throw "The server did not answer the legacy 0xFE ping with a 0xFF response on TCP/25565."
+            }
+            Write-Host "PASS: TCP/25565 accepted a connection and answered the legacy server-list ping."
+          }
+          finally {
+            if (!$server.HasExited) {
+              Stop-Process -Id $server.Id -Force
+              $server.WaitForExit()
+            }
+          }
+
+      - name: Assemble portable folder
+        shell: pwsh
+        run: |
+          $stage = Join-Path $PWD "dist/MCServer-1.2.5-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path "MCServer" -Destination $stage -Recurse -Force
+          Copy-Item -Path "START-SERVER.bat" -Destination $stage -Force
+          Copy-Item -Path "MINECRAFT_1_2_5_NATIVE.md" -Destination $stage -Force
+          @'
+          Minecraft 1.2.5 - Native Windows Server
+
+          1. Extract this ZIP to a folder.
+          2. Double-click START-SERVER.bat.
+          3. Connect from Minecraft Java Edition 1.2.5 to localhost.
+             Other computers on the same LAN can connect using this PC's local IP.
+
+          This server is native C++ and does not need Java, a JAR, Visual Studio, or CMake.
+          The included default configuration uses offline authentication for private LAN play.
+          Do not expose it directly to the public Internet: offline mode does not authenticate player identities.
+          '@ | Set-Content -Path (Join-Path $stage "LEEME.txt") -Encoding UTF8
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath "dist/MCServer-1.2.5-Windows-x64.zip" -CompressionLevel Optimal -Force
+          Get-Item "dist/MCServer-1.2.5-Windows-x64.zip" | Format-Table Name, Length
+
+      - name: Upload downloadable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCServer-1.2.5-Windows-x64
+          path: dist/MCServer-1.2.5-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish ZIP as a GitHub pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mcserver-1.2.5-native-win-x64
+          name: MCServer - Minecraft 1.2.5 (Windows x64)
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: dist/MCServer-1.2.5-Windows-x64.zip
+          body: |
+            Native C++ server package for Minecraft Java Edition 1.2.5 (protocol 29).
+
+            Extract the ZIP and run START-SERVER.bat. No Java/JVM/JAR or build tools are required on the host PC.
+
+            The default configuration enables offline authentication for private LAN use only. Do not expose it directly to the public Internet.
