@@ -53,12 +53,8 @@ macro(set_flags)
 		# cmake --build --parallel in BUILD-WINDOWS.bat to avoid RAM spikes.
 		# Do not add /MP, which can multiply concurrent cl.exe jobs.
 
-		# Make release builds use link-time code generation:
-		set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /GL")
-		set(CMAKE_C_FLAGS_RELEASE   "${CMAKE_C_FLAGS_RELEASE}   /GL")
-		set(CMAKE_EXE_LINKER_FLAGS_RELEASE    "${CMAKE_EXE_LINKER_FLAGS_RELEASE}    /LTCG")
-		set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /LTCG")
-		set(CMAKE_MODULE_LINKER_FLAGS_RELEASE "${CMAKE_MODULE_LINKER_FLAGS_RELEASE} /LTCG")
+		# Avoid link-time code generation on the legacy target. It raises peak
+		# RAM use substantially and is not required for a working server.
 	elseif(APPLE)
 		#on os x clang adds pthread for us but we need to add it for gcc
 		if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
