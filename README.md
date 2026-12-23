@@ -40,10 +40,10 @@ Desde un CMD en la carpeta del repositorio:
 BUILD-WINDOWS.bat
 ```
 
-El script recupera solo los dos submódulos de compilación (sin descargar pruebas anidadas), configura x64 Release y compila con un proceso para limitar el consumo de memoria. Solo compila el ejecutable `MCServer` y sus dependencias. Para aumentar el paralelismo antes de ejecutar el script, por ejemplo:
+El script recupera solo los dos submódulos de compilación (sin descargar pruebas anidadas), configura x64 Release y compila con un proceso para limitar el consumo de memoria. Solo compila el ejecutable `MCServer` y sus dependencias. En equipos con más memoria podés subir el paralelismo a dos procesos (consume más RAM):
 
 ```bat
-set MCSERVER_BUILD_JOBS=1
+set MCSERVER_BUILD_JOBS=2
 BUILD-WINDOWS.bat
 ```
 
