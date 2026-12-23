@@ -83,7 +83,7 @@ if errorlevel 1 (
 
 echo.
 echo [INFO] Compilando en Release...
-cmake --build build --config Release --parallel %BUILD_JOBS%
+cmake --build build --config Release --parallel %BUILD_JOBS% --target MCServer
 if errorlevel 1 (
   echo.
   echo [ERROR] La compilacion fallo. Revisa el primer error C++ mostrado arriba.
