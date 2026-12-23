@@ -892,8 +892,9 @@ bool cProtocolRecognizer::TryRecognizeProtocol(void)
 			Byte NextByte;
 			if (!m_Buffer.ReadByte(NextByte))
 			{
-				// Not enough data for either protocol
-				// This could actually happen with the 1.2 / 1.3 client, but their support is fading out anyway
+				// Minecraft 1.2 / 1.3 sends the legacy server-list ping as a
+				// single 0xfe byte. There is no second byte to wait for.
+				SendLengthlessServerPing();
 				return false;
 			}
 			if (NextByte != 0x01)
