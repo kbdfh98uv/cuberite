@@ -1,49 +1,35 @@
-# COMPILING #
-
-To compile MCServer from source, you need CMake and make, as well as a C compiler, C++ compiler and linker. To contribute code, you also need a Git client.
-
 ## Windows ##
 
-We use Microsoft Visual Studio for Windows compilation. It is possible to use other toolchains, but it isn't tested nor supported. Visual Studio versions 2008 Express and 2013 Express are being actively used for development, so either should work.
-You can find download links for VS2008 Express here: http://stackoverflow.com/questions/15318560/visual-c-2008-express-download-link-dead
-And VS2013 Express here: http://www.microsoft.com/en-us/download/details.aspx?id=40787
+For this legacy Minecraft 1.2.5 branch, use the checked-in Windows build script instead of the historical Visual Studio solution instructions below.
 
-Next, you need to download and install CMake. Download from here: http://cmake.org/cmake/resources/software.html . You should download a full installation package, so that the installer will set everything up for you (especially the paths).
+Requirements:
+- Git for Windows.
+- CMake 3.21 or newer from the 3.x series (CMake 4.x is not supported by this historical CMake project).
+- Visual Studio 2022 with the **Desktop development with C++** workload and a Windows SDK.
 
-To contribute your changes to the sources back to the repository, you need a Git client. Options are:
-- MsysGit: http://msysgit.github.io/
-- GitHub windows client: http://windows.github.com/
-- TortoiseGit: http://code.google.com/p/tortoisegit/
+Clone this branch with its Git metadata (do not use GitHub's ZIP download, because the build script initializes two pinned submodules):
 
-Alternatively, if you want only to compile the source, without contributing, you can download the sources in a ZIP file directly from GitHub: https://github.com/mc-server/MCServer/archive/master.zip
-If you're using Git to get the sources, use the following set of commands to set up the local workspace correctly:
-```
-mkdir MCServer
-cd MCServer
-git clone https://github.com/mc-server/MCServer.git .
-git submodule init
-git submodule update
+```bat
+git clone --branch legacy/minecraft-1.2.5-native --single-branch https://github.com/kbdfh98uv/cuberite.git
+cd cuberite
 ```
 
-Now that you have the sources, it's time to prepare the project files for your favorite compiler. Open a command window in the folder with the sources and type in `cmake .` . This will run CMake, it will auto-detect your Visual Studio version and produce the appropriate project and solution files.
+Run from CMD:
 
-Finally, open the newly created file, `MCServer.sln`, in your Visual Studio.
+```bat
+BUILD-WINDOWS.bat
+```
 
-If you want to run MCServer from within the IDE, you need to first make sure that it will be run with the correct home folder. Normally this happens automatically, but for some Visual Studio versions the process doesn't stick. Right-click on the MCServer project in the Solution Explorer tool window, and select Properties. In the dialog, navigate to Configuration properties -> Debugging in the tree on the left, then make sure the value `Working Directory` is set to `../MCServer`. If you don't do this, the server won't be able to find crafting recipes, item names or plugins.
+The script initializes only the required PolarSSL and SQLiteCpp submodules, configures Visual Studio 2022 x64, and builds only the `MCServer` target with one compiler process by default. The executable and its Lua runtime DLL are expected at:
 
-### Release configuration ###
+- `MCServer\MCServer.exe`
+- `MCServer\lua51.dll`
 
-To make Visual Studio produce the version with the best performance, you will need to select a Release configuration. Go to menu Build -> Configuration Manager, and in the opened dialog, change the top left combo box (Active solution configuration) to Release. Close the dialog and build the solution. The resulting executable is called `MCServer.exe` in the `MCServer` folder.
+Start the server with `START-SERVER.bat`. It sets `MCServer` as the working directory so the server finds its config and data files.
 
-### Debug configuration ###
+The included `MCServer\settings.ini` selects protocol 29 and offline authentication for a private LAN. **Do not expose an offline-mode server to the public Internet**, because anyone can join using another player's chosen name.
 
-In order to tinker with the code, you'll more than likely need to use the debugging features of the IDE. To make them the easiest to use, you should switch to the Debug configuration - this provides the highest level of information while debugging, for the price of the executable being 2 - 10 times slower. Go to menu Build -> Configuration Manager, and in the opened dialog, change the top left combo box (Active solution configuration) to Debug. Close the dialog and build the solution. The resulting executable is called `MCServer_debug.exe` in the `MCServer` folder.
-
-### Profiling ###
-
-It is possible to use an external profiler to learn more about how the code performs. You can find more information about the techniques in the article here: http://www.codeproject.com/Articles/144643/Profiling-of-C-Applications-in-Visual-Studio-for-F
-
-There's a script file, `MCServer/profile_run.cmd` that encapsulates most of the profiling work, have a look at the comments at the top of that script for details on how to get it to work. You'll need to change to a profiled configuration (both debug and release can be profiled).
+The codebase dates from 2014 and originally used MSVC 2008/2013. Visual Studio 2022 compatibility is not yet verified by a successful build. If CMake or compilation fails, preserve the first actual error message; do not assume that the executable was produced.
 
 ## OSX ##
 Install git from its [website](http://git-scm.com) or homebrew: `brew install git`.
